@@ -41,6 +41,10 @@ const HISTORY_MS = 1000;
 type Vec3 = { x: number; y: number; z: number };
 export type RoomEventEmitter = (event: string, payload: unknown) => void;
 export type RoomKind = "arena" | "duel" | "private";
+export interface RoomOptions {
+  scoreLimit?: number;
+  roundDurationSec?: number;
+}
 
 function isFiniteNum(n: unknown): n is number {
   return typeof n === "number" && Number.isFinite(n);
@@ -116,13 +120,16 @@ export class GameRoom {
   private intermissionTimer: NodeJS.Timeout | null = null;
   private nextRoundAt = 0;
 
-  constructor(id: string, emit: RoomEventEmitter, kind: RoomKind = "private") {
+  private options: RoomOptions;
+
+  constructor(id: string, emit: RoomEventEmitter, kind: RoomKind = "private", options: RoomOptions = {}) {
     this.id = id;
     this.emit = emit;
     this.kind = kind;
+    this.options = options;
     if (kind === "arena") {
       this.hasStarted = true;
-      this.roundDurationSec = ARENA_ROUND_DURATION_SEC;
+      this.roundDurationSec = options.roundDurationSec ?? ARENA_ROUND_DURATION_SEC;
       this.roundStartTime = Date.now();
     }
     this.tickInterval = setInterval(() => this.tick(), TICK_MS);
@@ -141,7 +148,7 @@ export class GameRoom {
   }
 
   get scoreLimit(): number {
-    return this.isPublicArena ? SCORE_LIMIT_ARENA : SCORE_LIMIT_DUEL;
+    return this.options.scoreLimit ?? (this.isPublicArena ? SCORE_LIMIT_ARENA : SCORE_LIMIT_DUEL);
   }
 
   getRemainingTime(): number {
@@ -173,7 +180,8 @@ export class GameRoom {
   startMatch() {
     if (this.hasStarted && this.isPublicArena) return;
     this.hasStarted = true;
-    this.roundDurationSec = this.isPublicArena ? ARENA_ROUND_DURATION_SEC : DUEL_ROUND_DURATION_SEC;
+    this.roundDurationSec =
+      this.options.roundDurationSec ?? (this.isPublicArena ? ARENA_ROUND_DURATION_SEC : DUEL_ROUND_DURATION_SEC);
     this.roundStartTime = Date.now();
     const now = Date.now();
     for (const p of this.players.values()) p.spawnProtectedUntil = now + SPAWN_PROTECTION_MS;

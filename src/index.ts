@@ -54,6 +54,7 @@ app.get("/stats", (_req, res) =>
 interface AuthedSocketData {
   userId: string;
   username: string;
+  isGuest: boolean;
 }
 
 const rooms = new Map<string, GameRoom>();
@@ -112,9 +113,10 @@ io.use((socket, next) => {
   const token = socket.handshake.auth?.token;
   if (!token || typeof token !== "string") return next(new Error("No token provided"));
   try {
-    const payload = jwt.verify(token, JWT_SECRET) as { userId: string; username: string };
+    const payload = jwt.verify(token, JWT_SECRET) as { userId: string; username: string; isGuest?: boolean };
     (socket.data as AuthedSocketData).userId = String(payload.userId);
     (socket.data as AuthedSocketData).username = sanitizeText(payload.username, 24) || "Player";
+    (socket.data as AuthedSocketData).isGuest = payload.isGuest === true;
     next();
   } catch {
     next(new Error("Invalid token"));
@@ -122,7 +124,12 @@ io.use((socket, next) => {
 });
 
 io.on("connection", (socket) => {
-  const { userId, username } = socket.data as AuthedSocketData;
+  const { userId, username, isGuest } = socket.data as AuthedSocketData;
+  const membersOnly = (feature: string) => {
+    if (!isGuest) return false;
+    socket.emit("room:error", { message: `Sign in to use ${feature}.`, membersOnly: true });
+    return true;
+  };
   const currentRoom = () => {
     const id = socketToRoom.get(socket.id);
     return id ? rooms.get(id) : undefined;
@@ -143,6 +150,7 @@ io.on("connection", (socket) => {
   socket.on(
     "queue:join",
     safe("queue:join", (data?: unknown) => {
+      if (membersOnly("ranked 1v1")) return;
       leaveCurrentRoom(socket);
       matchmaker.enqueue({ userId, username, socketId: socket.id, inventory: loadoutFrom(data) });
       const match = matchmaker.tryMatch((id) => io.sockets.sockets.has(id));
@@ -233,6 +241,7 @@ io.on("connection", (socket) => {
   socket.on(
     "room:create",
     safe("room:create", (data?: unknown) => {
+      if (membersOnly("private lobbies")) return;
       leaveCurrentRoom(socket);
       const roomCode = generateRoomCode();
       const room = new GameRoom(roomCode, roomEmitter(roomCode), "private");
