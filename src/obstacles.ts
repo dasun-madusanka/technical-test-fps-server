@@ -32,95 +32,67 @@ export const ARENA_SPAWN_POINTS: SpawnPoint[] = [
   { x: -6.0, y: EYE_HEIGHT, z: -12.0, yaw: Math.PI * 0.25 },  // South-West Courtyard
 ];
 
-// Tactical Solid Colliders matching client 1:1
+// Every spawn faces the arena centre. (Camera yaw 0 looks down -Z, so the
+// heading towards the origin from (x, z) is atan2(x, z).)
+for (const p of ARENA_SPAWN_POINTS) p.yaw = Math.atan2(p.x, p.z);
+
+// Solid colliders — GENERATED from the client ArenaLayout.ts PROPS_LAYOUT so
+// client collision, visuals and server hit-blocking match 1:1.
 export const ARENA_COLLIDERS: ColliderShape[] = [
-  // Landmark
-  { type: "circle", x: 10, z: -10, radius: 1.45, height: 9.4 },
-  { type: "box", x: -3, z: 13.8, halfWidth: 2.8, halfDepth: 0.5, rotationY: 0, height: 5.0 },
-
-  // Vehicles
-  { type: "box", x: -3.5, z: -0.5, halfWidth: 1.45, halfDepth: 2.9, rotationY: 0.25, height: 3.0 },
-  { type: "box", x: 4.5, z: 3.5, halfWidth: 1.45, halfDepth: 2.85, rotationY: -0.4, height: 2.2 },
-  { type: "box", x: 6.0, z: -7.5, halfWidth: 1.45, halfDepth: 2.95, rotationY: 1.1, height: 2.0 },
-  { type: "box", x: -6.5, z: 7.5, halfWidth: 1.35, halfDepth: 2.8, rotationY: 2.3, height: 2.1 },
-
-  // Fortified Shipping Containers
-  { type: "box", x: -11.5, z: 11.0, halfWidth: 2.95, halfDepth: 1.4, rotationY: Math.PI / 2, height: 2.6 },
-  { type: "box", x: -11.5, z: -11.0, halfWidth: 2.95, halfDepth: 1.4, rotationY: 0, height: 2.6 },
-  { type: "box", x: 11.5, z: 11.0, halfWidth: 2.95, halfDepth: 1.4, rotationY: 0, height: 2.6 },
-  { type: "box", x: 12.0, z: -4.5, halfWidth: 2.95, halfDepth: 1.4, rotationY: Math.PI / 2, height: 2.6 },
-
-  // Concrete & Traffic Barriers
-  { type: "box", x: 0, z: -4.5, halfWidth: 0.85, halfDepth: 0.45, rotationY: 0, height: 1.15 },
-  { type: "box", x: -1.6, z: -4.5, halfWidth: 0.85, halfDepth: 0.45, rotationY: 0.1, height: 1.15 },
-  { type: "box", x: 2.5, z: -1.0, halfWidth: 0.8, halfDepth: 0.4, rotationY: 1.5, height: 0.85 },
-  { type: "box", x: 0, z: 4.5, halfWidth: 0.85, halfDepth: 0.45, rotationY: 0, height: 1.15 },
-  { type: "box", x: -1.5, z: 4.5, halfWidth: 0.75, halfDepth: 0.35, rotationY: -0.2, height: 0.9 },
-  { type: "box", x: -4.5, z: -3.5, halfWidth: 0.75, halfDepth: 0.35, rotationY: 1.2, height: 0.9 },
-  { type: "box", x: 4.5, z: -2.0, halfWidth: 0.85, halfDepth: 0.45, rotationY: -1.0, height: 1.15 },
-
-  // Industrial Wood Crates
-  { type: "box", x: -7.5, z: -7.5, halfWidth: 0.7, halfDepth: 0.7, rotationY: 0.3, height: 1.3 },
-  { type: "box", x: -6.5, z: -8.0, halfWidth: 0.55, halfDepth: 0.55, rotationY: 0, height: 1.1 },
-  { type: "box", x: 7.5, z: 6.5, halfWidth: 0.7, halfDepth: 0.7, rotationY: -0.4, height: 1.3 },
-  { type: "box", x: -10.0, z: 3.5, halfWidth: 0.55, halfDepth: 0.55, rotationY: 0.5, height: 1.1 },
-  { type: "box", x: 2.0, z: 9.0, halfWidth: 0.55, halfDepth: 0.55, rotationY: 0.1, height: 1.1 },
-  { type: "box", x: -2.5, z: -10.5, halfWidth: 0.7, halfDepth: 0.7, rotationY: -0.2, height: 1.3 },
-
-  // Metal Barrels
-  { type: "circle", x: -6.0, z: -6.5, radius: 0.4, height: 1.1 },
-  { type: "circle", x: -6.7, z: -6.2, radius: 0.4, height: 1.1 },
-  { type: "circle", x: 8.5, z: -2.5, radius: 0.4, height: 1.1 },
-  { type: "circle", x: 8.0, z: -3.2, radius: 0.4, height: 1.1 },
-  { type: "circle", x: -3.0, z: 9.5, radius: 0.4, height: 1.1 },
-  { type: "circle", x: 9.0, z: 5.5, radius: 0.4, height: 1.1 },
-
-  // Dumpsters
-  { type: "box", x: -13.0, z: 5.0, halfWidth: 1.3, halfDepth: 0.9, rotationY: Math.PI / 2, height: 1.4 },
-  { type: "box", x: 13.0, z: -8.5, halfWidth: 1.3, halfDepth: 0.9, rotationY: -Math.PI / 2, height: 1.4 },
-
-  // Pipes & Couch
-  { type: "box", x: -8.5, z: -8.5, halfWidth: 0.45, halfDepth: 1.7, rotationY: 0.4, height: 0.7 },
-  { type: "box", x: 8.5, z: 8.0, halfWidth: 1.55, halfDepth: 0.65, rotationY: -1.2, height: 1.25 },
-
-  // Wheel Stacks
-  { type: "circle", x: 5.5, z: 7.2, radius: 0.4, height: 0.7 },
-  { type: "circle", x: -5.0, z: -7.0, radius: 0.4, height: 0.7 },
-
-  // Street Poles & Hydrants
-  { type: "circle", x: 3.8, z: 3.8, radius: 0.28, height: 4.7 },
-  { type: "circle", x: -3.8, z: -3.8, radius: 0.28, height: 4.7 },
-  { type: "circle", x: 4.0, z: -4.0, radius: 0.25, height: 6.6 },
-  { type: "circle", x: -4.0, z: 4.0, radius: 0.25, height: 6.6 },
-  { type: "circle", x: 10.0, z: 3.0, radius: 0.25, height: 6.6 },
-  { type: "circle", x: -10.0, z: -3.0, radius: 0.25, height: 6.6 },
-  { type: "circle", x: 3.6, z: -6.5, radius: 0.25, height: 0.8 },
-  { type: "circle", x: -3.6, z: 6.5, radius: 0.25, height: 0.8 },
-
-  // --- Outer District Tactical Covers ---
-  // North Outer District
-  { type: "box", x: 12.0, z: 18.0, halfWidth: 2.95, halfDepth: 1.4, rotationY: 0, height: 2.6 },
-  { type: "box", x: -12.0, z: 18.0, halfWidth: 1.35, halfDepth: 2.8, rotationY: 1.8, height: 2.1 },
-  { type: "circle", x: -18.0, z: 18.0, radius: 1.45, height: 9.4 },
-  { type: "box", x: -3.5, z: 17.0, halfWidth: 0.85, halfDepth: 0.45, rotationY: 0, height: 1.15 },
-  { type: "circle", x: 3.5, z: 17.0, radius: 0.42, height: 1.15 },
-
-  // South Outer District
-  { type: "box", x: -12.0, z: -18.0, halfWidth: 2.95, halfDepth: 1.4, rotationY: 0, height: 2.6 },
-  { type: "box", x: 12.0, z: -18.0, halfWidth: 1.45, halfDepth: 2.95, rotationY: -1.2, height: 2.0 },
-  { type: "box", x: 18.0, z: -18.0, halfWidth: 0.5, halfDepth: 2.8, rotationY: 0, height: 5.0 },
-  { type: "box", x: 3.5, z: -17.0, halfWidth: 0.8, halfDepth: 0.4, rotationY: 0, height: 0.85 },
-  { type: "circle", x: -3.5, z: -17.0, radius: 0.42, height: 1.15 },
-
-  // East Outer District
-  { type: "box", x: 18.0, z: 8.0, halfWidth: 2.95, halfDepth: 1.4, rotationY: Math.PI / 2, height: 2.6 },
-  { type: "box", x: 18.0, z: -8.0, halfWidth: 1.45, halfDepth: 2.9, rotationY: 0, height: 3.0 },
-  { type: "box", x: 17.0, z: 0.0, halfWidth: 0.55, halfDepth: 0.65, rotationY: 0, height: 0.5 },
-
-  // West Outer District
-  { type: "box", x: -18.0, z: -8.0, halfWidth: 2.95, halfDepth: 1.4, rotationY: Math.PI / 2, height: 2.6 },
-  { type: "box", x: -18.0, z: 8.0, halfWidth: 1.45, halfDepth: 2.85, rotationY: 0.5, height: 2.2 },
-  { type: "box", x: -17.0, z: 0.0, halfWidth: 0.55, halfDepth: 0.65, rotationY: 0.4, height: 0.5 },
+  {type: "circle",x: 10,z: -10,radius: 1.45,height: 9.4},
+  {type: "box",x: -3,z: 13.8,halfWidth: 2.8,halfDepth: 0.5,rotationY: 0,height: 5},
+  {type: "box",x: -3.5,z: -0.5,halfWidth: 1.45,halfDepth: 2.9,rotationY: 0.25,height: 3},
+  {type: "box",x: 4.5,z: 3.5,halfWidth: 1.45,halfDepth: 2.85,rotationY: -0.4,height: 2.2},
+  {type: "box",x: 6,z: -7.5,halfWidth: 1.45,halfDepth: 2.95,rotationY: 1.1,height: 2},
+  {type: "box",x: -6.5,z: 7.5,halfWidth: 1.35,halfDepth: 2.8,rotationY: 2.3,height: 2.1},
+  {type: "box",x: -11.5,z: 11,halfWidth: 2.95,halfDepth: 1.4,rotationY: 1.5707963267948966,height: 2.6},
+  {type: "box",x: -11.5,z: -11,halfWidth: 2.95,halfDepth: 1.4,rotationY: 0,height: 2.6},
+  {type: "box",x: 11.5,z: 11,halfWidth: 2.95,halfDepth: 1.4,rotationY: 0,height: 2.6},
+  {type: "box",x: 12,z: -4.5,halfWidth: 2.95,halfDepth: 1.4,rotationY: 1.5707963267948966,height: 2.6},
+  {type: "box",x: 0,z: -4.5,halfWidth: 0.85,halfDepth: 0.45,rotationY: 0,height: 1.15},
+  {type: "box",x: -1.6,z: -4.5,halfWidth: 0.85,halfDepth: 0.45,rotationY: 0.1,height: 1.15},
+  {type: "box",x: 2.5,z: -1,halfWidth: 0.8,halfDepth: 0.4,rotationY: 1.5,height: 0.85},
+  {type: "box",x: 0,z: 4.5,halfWidth: 0.85,halfDepth: 0.45,rotationY: 0,height: 1.15},
+  {type: "box",x: -1.5,z: 4.5,halfWidth: 0.55,halfDepth: 0.25,rotationY: -0.1,height: 0.65},
+  {type: "circle",x: 4.2,z: 6.2,radius: 0.42,height: 1.15},
+  {type: "circle",x: 4.8,z: 6.7,radius: 0.42,height: 1.15},
+  {type: "circle",x: -5.5,z: -3.5,radius: 0.42,height: 1.15},
+  {type: "circle",x: -6.1,z: -3.1,radius: 0.42,height: 1.15},
+  {type: "circle",x: -2.8,z: -8.5,radius: 0.42,height: 1.15},
+  {type: "circle",x: 7.5,z: -3,radius: 0.42,height: 1.15},
+  {type: "box",x: 7,z: 4.5,halfWidth: 0.55,halfDepth: 0.65,rotationY: 0.3,height: 0.5},
+  {type: "box",x: 6.8,z: 5.4,halfWidth: 0.45,halfDepth: 0.35,rotationY: 0,height: 0.5},
+  {type: "box",x: -8,z: -5.5,halfWidth: 0.55,halfDepth: 0.65,rotationY: 0.7,height: 0.5},
+  {type: "box",x: -7.5,z: 3.5,halfWidth: 0.5,halfDepth: 0.35,rotationY: -0.3,height: 0.5},
+  {type: "box",x: 8.5,z: -6.5,halfWidth: 0.4,halfDepth: 0.3,rotationY: 0.5,height: 0.45},
+  {type: "box",x: -8.5,z: -8.5,halfWidth: 0.45,halfDepth: 1.7,rotationY: 0.4,height: 0.7},
+  {type: "box",x: 8.5,z: 8,halfWidth: 1.55,halfDepth: 0.65,rotationY: -1.2,height: 1.25},
+  {type: "circle",x: 5.5,z: 7.2,radius: 0.4,height: 0.7},
+  {type: "circle",x: -5,z: -7,radius: 0.4,height: 0.7},
+  {type: "circle",x: 3.8,z: 3.8,radius: 0.28,height: 4.7},
+  {type: "circle",x: -3.8,z: -3.8,radius: 0.28,height: 4.7},
+  {type: "circle",x: 4,z: -4,radius: 0.25,height: 6.6},
+  {type: "circle",x: -4,z: 4,radius: 0.25,height: 6.6},
+  {type: "circle",x: 10,z: 3,radius: 0.25,height: 6.6},
+  {type: "circle",x: -10,z: -3,radius: 0.25,height: 6.6},
+  {type: "circle",x: 3.6,z: -6.5,radius: 0.25,height: 0.8},
+  {type: "circle",x: -3.6,z: 6.5,radius: 0.25,height: 0.8},
+  {type: "box",x: 12,z: 18,halfWidth: 2.95,halfDepth: 1.4,rotationY: 0,height: 2.6},
+  {type: "box",x: -12,z: 18,halfWidth: 1.35,halfDepth: 2.8,rotationY: 1.8,height: 2.1},
+  {type: "circle",x: -18,z: 18,radius: 1.45,height: 9.4},
+  {type: "box",x: -3.5,z: 17,halfWidth: 0.85,halfDepth: 0.45,rotationY: 0,height: 1.15},
+  {type: "circle",x: 3.5,z: 17,radius: 0.42,height: 1.15},
+  {type: "box",x: -12,z: -18,halfWidth: 2.95,halfDepth: 1.4,rotationY: 0,height: 2.6},
+  {type: "box",x: 12,z: -18,halfWidth: 1.45,halfDepth: 2.95,rotationY: -1.2,height: 2},
+  {type: "box",x: 18,z: -18,halfWidth: 0.5,halfDepth: 2.8,rotationY: 0,height: 5},
+  {type: "box",x: 3.5,z: -17,halfWidth: 0.8,halfDepth: 0.4,rotationY: 0,height: 0.85},
+  {type: "circle",x: -3.5,z: -17,radius: 0.42,height: 1.15},
+  {type: "box",x: 18,z: 8,halfWidth: 2.95,halfDepth: 1.4,rotationY: 1.5707963267948966,height: 2.6},
+  {type: "box",x: 18,z: -8,halfWidth: 1.45,halfDepth: 2.9,rotationY: 0,height: 3},
+  {type: "box",x: 17,z: 0,halfWidth: 0.55,halfDepth: 0.65,rotationY: 0,height: 0.5},
+  {type: "box",x: -18,z: -8,halfWidth: 2.95,halfDepth: 1.4,rotationY: 1.5707963267948966,height: 2.6},
+  {type: "box",x: -18,z: 8,halfWidth: 1.45,halfDepth: 2.85,rotationY: 0.5,height: 2.2},
+  {type: "box",x: -17,z: 0,halfWidth: 0.55,halfDepth: 0.65,rotationY: 0.4,height: 0.5},
 ];
 
 export const OBSTACLES = ARENA_COLLIDERS;
@@ -238,20 +210,20 @@ export function isSpawnPositionSafe(
   return Math.abs(x) <= BOUNDARY_LIMIT - minClearance && Math.abs(z) <= BOUNDARY_LIMIT - minClearance;
 }
 
-export function getSafeSpawnPoint(avoidPos?: { x: number; z: number }): SpawnPoint {
-  const candidates = [...ARENA_SPAWN_POINTS];
-  if (avoidPos) {
-    candidates.sort((a, b) => {
-      const distA = Math.hypot(a.x - avoidPos.x, a.z - avoidPos.z);
-      const distB = Math.hypot(b.x - avoidPos.x, b.z - avoidPos.z);
-      return distB - distA;
-    });
-  }
-
-  for (const p of candidates) {
-    if (isSpawnPositionSafe(p.x, p.z, 1.2)) {
-      return p;
-    }
-  }
-  return candidates[0];
+/**
+ * Pick the spawn point farthest from every living enemy (with a little
+ * randomness among the best few so spawns are not predictable).
+ */
+export function getSafeSpawnPoint(avoid: { x: number; z: number }[] = []): SpawnPoint {
+  const safe = ARENA_SPAWN_POINTS.filter((p) => isSpawnPositionSafe(p.x, p.z, 1.2));
+  const pool = safe.length > 0 ? safe : ARENA_SPAWN_POINTS;
+  if (avoid.length === 0) return pool[Math.floor(Math.random() * pool.length)];
+  const scored = pool
+    .map((p) => ({
+      p,
+      score: Math.min(...avoid.map((a) => Math.hypot(p.x - a.x, p.z - a.z))),
+    }))
+    .sort((a, b) => b.score - a.score);
+  const top = scored.slice(0, Math.min(3, scored.length));
+  return top[Math.floor(Math.random() * top.length)].p;
 }

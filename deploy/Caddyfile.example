@@ -1,0 +1,8 @@
+# /etc/caddy/Caddyfile
+# Replace the host name with yours (e.g. 129-146-12-34.sslip.io or game.example.com).
+# Caddy fetches and renews the HTTPS certificate automatically and proxies
+# WebSockets out of the box.
+GAME_HOST {
+	encode gzip
+	reverse_proxy 127.0.0.1:4000
+}

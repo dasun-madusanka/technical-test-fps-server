@@ -1,8 +1,10 @@
-export interface WeaponStats {
-  key: string;
-  damage: number;
-  fireIntervalMs: number;
-  magazineSize: number;
+import type { WeaponProfile } from "./weapons";
+
+export interface PositionSample {
+  t: number;
+  x: number;
+  y: number;
+  z: number;
 }
 
 export interface PlayerState {
@@ -13,15 +15,31 @@ export interface PlayerState {
   y: number;
   z: number;
   yaw: number;
+  pitch: number;
   health: number;
   kills: number;
   deaths: number;
+  headshots: number;
+  damageDealt: number;
   alive: boolean;
+  connected: boolean;
   lastShotTime: number;
-  inventory: WeaponStats[]; // [primary, secondary, melee]
+  lastMoveTime: number;
+  lastDamageTime: number;
+  spawnProtectedUntil: number;
+  respawnAt: number;
+  inventory: WeaponProfile[]; // [primary, secondary, melee]
   ammoPerWeapon: number[];
   currentSlot: number;
+  reloadingSlot: number; // -1 when not reloading
+  reloadEndsAt: number;
   weaponKills: number[];
+  streak: number;
+  bestStreak: number;
+  multiKillCount: number;
+  lastKillTime: number;
+  rttMs: number;
+  history: PositionSample[];
 }
 
 export type ColliderShape =
@@ -42,4 +60,4 @@ export type ColliderShape =
       height?: number;
     };
 
-export type Obstacle = ColliderShape;
+export type Obstacle = ColliderShape;
