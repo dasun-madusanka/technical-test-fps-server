@@ -108,6 +108,7 @@ io.use((socket, next) => {
         const payload = jsonwebtoken_1.default.verify(token, JWT_SECRET);
         socket.data.userId = String(payload.userId);
         socket.data.username = sanitizeText(payload.username, 24) || "Player";
+        socket.data.isGuest = payload.isGuest === true;
         next();
     }
     catch {
@@ -115,7 +116,13 @@ io.use((socket, next) => {
     }
 });
 io.on("connection", (socket) => {
-    const { userId, username } = socket.data;
+    const { userId, username, isGuest } = socket.data;
+    const membersOnly = (feature) => {
+        if (!isGuest)
+            return false;
+        socket.emit("room:error", { message: `Sign in to use ${feature}.`, membersOnly: true });
+        return true;
+    };
     const currentRoom = () => {
         const id = socketToRoom.get(socket.id);
         return id ? rooms.get(id) : undefined;
@@ -127,6 +134,8 @@ io.on("connection", (socket) => {
     }));
     socket.on("net:rtt", safe("net:rtt", (rtt) => currentRoom()?.setRtt(userId, rtt)));
     socket.on("queue:join", safe("queue:join", (data) => {
+        if (membersOnly("ranked 1v1"))
+            return;
         leaveCurrentRoom(socket);
         matchmaker.enqueue({ userId, username, socketId: socket.id, inventory: loadoutFrom(data) });
         const match = matchmaker.tryMatch((id) => io.sockets.sockets.has(id));
@@ -200,6 +209,8 @@ io.on("connection", (socket) => {
         currentRoom()?.switchWeapon(userId, slot);
     }));
     socket.on("room:create", safe("room:create", (data) => {
+        if (membersOnly("private lobbies"))
+            return;
         leaveCurrentRoom(socket);
         const roomCode = generateRoomCode();
         const room = new GameRoom_1.GameRoom(roomCode, roomEmitter(roomCode), "private");

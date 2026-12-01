@@ -79,7 +79,7 @@ function rayCapsuleIntersect(origin, dir, feet, head, radius, maxDist) {
     }
 }
 class GameRoom {
-    constructor(id, emit, kind = "private") {
+    constructor(id, emit, kind = "private", options = {}) {
         this.hostId = null;
         this.players = new Map();
         this.readyState = new Map();
@@ -94,9 +94,10 @@ class GameRoom {
         this.id = id;
         this.emit = emit;
         this.kind = kind;
+        this.options = options;
         if (kind === "arena") {
             this.hasStarted = true;
-            this.roundDurationSec = ARENA_ROUND_DURATION_SEC;
+            this.roundDurationSec = options.roundDurationSec ?? ARENA_ROUND_DURATION_SEC;
             this.roundStartTime = Date.now();
         }
         this.tickInterval = setInterval(() => this.tick(), TICK_MS);
@@ -111,7 +112,7 @@ class GameRoom {
         return this.players.size;
     }
     get scoreLimit() {
-        return this.isPublicArena ? SCORE_LIMIT_ARENA : SCORE_LIMIT_DUEL;
+        return this.options.scoreLimit ?? (this.isPublicArena ? SCORE_LIMIT_ARENA : SCORE_LIMIT_DUEL);
     }
     getRemainingTime() {
         if (this.roundDurationSec <= 0 || !this.hasStarted)
@@ -142,7 +143,8 @@ class GameRoom {
         if (this.hasStarted && this.isPublicArena)
             return;
         this.hasStarted = true;
-        this.roundDurationSec = this.isPublicArena ? ARENA_ROUND_DURATION_SEC : DUEL_ROUND_DURATION_SEC;
+        this.roundDurationSec =
+            this.options.roundDurationSec ?? (this.isPublicArena ? ARENA_ROUND_DURATION_SEC : DUEL_ROUND_DURATION_SEC);
         this.roundStartTime = Date.now();
         const now = Date.now();
         for (const p of this.players.values())
