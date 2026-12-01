@@ -1,4 +1,48 @@
-# Deploying the game server on a free Ubuntu VPS
+# Deploying the game server
+
+There are two supported setups:
+
+- **Option A: Render free tier (no credit card).** This is the simplest. The server keeps itself awake, see below.
+- **Option B: a free Ubuntu VPS (Oracle Cloud).** A truly always-on VM, but Oracle asks for a card to verify your identity.
+
+---
+
+## Option A: Render free tier (no credit card)
+
+Render sleeps a free web service after 15 minutes without inbound traffic.
+This server pings its own public URL (`RENDER_EXTERNAL_URL`, which Render sets
+automatically) every 10 minutes, so it never goes idle. One always-on service
+uses about 744 hours a month, which fits inside Render's 750 free instance hours.
+Keep only **one** free service awake per Render account.
+
+1. Render → **New → Web Service** → connect `technical-test-fps-server` (or open the existing service).
+2. Settings:
+   - Build command: `npm install && npm run build`
+   - Start command: `npm start`
+   - Health check path: `/health`
+3. Environment variables:
+
+   | Name | Value |
+   |---|---|
+   | `JWT_SECRET` | exactly the same as in Vercel |
+   | `CLIENT_ORIGIN` | `https://technical-test-fps-fe-beta.vercel.app` |
+   | `KEEP_AWAKE_INTERVAL_MIN` | optional, default `10` (must be under 15) |
+
+   Do **not** set `PORT`; Render provides it.
+4. Deploy, then check the logs for `[keep-awake] pinging https://….onrender.com/health every 10 min`.
+5. Vercel: set `NEXT_PUBLIC_GAME_SERVER_URL=https://<service>.onrender.com` and redeploy.
+
+Optional extra safety: also add a free monitor on cron-job.org or UptimeRobot
+that hits `/health` every 10 minutes. It wakes the service if Render ever
+restarts it while nobody is playing.
+
+Limits to know: 512 MB RAM (plenty for 8-player rooms). Render occasionally
+restarts free instances, which ends matches in progress; clients reconnect
+automatically. To turn the self-ping off, set `KEEP_AWAKE=false`.
+
+---
+
+# Option B: free Ubuntu VPS
 
 Why not Vercel? Vercel runs Next.js API routes as short-lived serverless
 functions. They can't keep thousands of open WebSocket connections or run the

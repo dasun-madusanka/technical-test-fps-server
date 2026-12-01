@@ -375,6 +375,29 @@ function shutdown(signal: string) {
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
+/**
+ * Keep-awake for hosts that sleep idle free instances (e.g. Render: 15 min).
+ * Render sets RENDER_EXTERNAL_URL automatically; elsewhere set KEEP_AWAKE_URL.
+ * The request goes through the public URL so it counts as inbound traffic.
+ * Disable with KEEP_AWAKE=false.
+ */
+function startKeepAwake() {
+  const base = (process.env.KEEP_AWAKE_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
+  if (!base || process.env.KEEP_AWAKE === "false") return;
+  const minutes = Math.max(1, Number(process.env.KEEP_AWAKE_INTERVAL_MIN) || 10);
+  const ping = async () => {
+    try {
+      const res = await fetch(`${base}/health`, { signal: AbortSignal.timeout(15000) });
+      if (!res.ok) console.warn(`[keep-awake] ${base}/health -> HTTP ${res.status}`);
+    } catch (err) {
+      console.warn("[keep-awake] ping failed:", (err as Error).message);
+    }
+  };
+  setInterval(ping, minutes * 60 * 1000).unref();
+  console.log(`[keep-awake] pinging ${base}/health every ${minutes} min`);
+}
+
 server.listen(PORT, () => {
   console.log(`Game server listening on port ${PORT} (origins: ${CLIENT_ORIGINS.join(", ")})`);
+  startKeepAwake();
 });
